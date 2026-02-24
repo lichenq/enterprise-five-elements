@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企配五行 - 企业人才匹配系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- i18next 核心库 -->
+    <script src="https://cdn.jsdelivr.net/npm/i18next@21.6.10/i18next.min.js"></script>
+    <!-- i18next 浏览器语言检测 -->
+    <script src="https://cdn.jsdelivr.net/npm/i18next-browser-languagedetector@6.1.3/i18nextBrowserLanguageDetector.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',      // 深蓝色 - 主色调
+                        secondary: '#c9a227',    // 金色 - 辅助色
+                        accent: '#e53e3e',       // 红色 - 强调色
+                        neutral: {
+                            100: '#f7fafc',
+                            200: '#edf2f7',
+                            300: '#e2e8f0',
+                            400: '#cbd5e0',
+                            500: '#a0aec0',
+                            600: '#718096',
+                            700: '#4a5568',
+                            800: '#2d3748',
+                            900: '#1a202c',
+                        },
+                        success: '#38a169',
+                        warning: '#ed8936',
+                        danger: '#e53e3e',
+                        info: '#3182ce',
+                        // 五行颜色
+                        wood: '#22c55e',     // 木 - 绿色
+                        fire: '#f97316',     // 火 - 红色
+                        earth: '#b45309',    // 土 - 棕色
+                        metal: '#64748b',    // 金 - 灰色
+                        water: '#3b82f6',    // 水 - 蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        card: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            /* 移动端触摸优化 */
+            .touch-target {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            /* 移动端滚动优化 */
+            .scrollbar-thin {
+                scrollbar-width: thin;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background-color: rgba(156, 163, 175, 0.5);
+                border-radius: 20px;
+            }
+            /* 文本截断 */
+            .text-ellipsis-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .text-ellipsis-3 {
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            /* 安全区域适配 */
+            .safe-top {
+                padding-top: env(safe-area-inset-top);
+            }
+            .safe-bottom {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .safe-left {
+                padding-left: env(safe-area-inset-left);
+            }
+            .safe-right {
+                padding-right: env(safe-area-inset-right);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral-100 font-sans">
+    <!-- 登录页面 -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center bg-gradient-primary p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/94914cce979541a78b3d043de177bcd3~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202602241315559238F1301F01696CEF7D&rrcfp=f06b921b&x-expires=1774502189&x-signature=cHZcpkki7K46SFpLjgaXS5cizpA%3D" alt="企配五行" class="h-24 mx-auto mb-4">
+                <h1 class="text-2xl font-bold text-primary">企配五行</h1>
+                <p class="text-neutral-600">企业人才五行命理匹配系统</p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-neutral-700 mb-1">邮箱/手机号</label>
+                    <input type="text" id="email" name="email" class="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入邮箱或手机号" required>
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-neutral-700 mb-1">密码</label>
+                    <input type="password" id="password" name="password" class="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入密码" required>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded">
+                        <label for="remember-me" class="ml-2 block text-sm text-neutral-700">记住我</label>
+                    </div>
+                    <a href="#" class="text-sm text-primary hover:text-primary-dark">忘记密码?</a>
+                </div>
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all-300">
+                        登录
+                    </button>
+                </div>
+                <div class="text-center text-sm">
+                    <span class="text-neutral-600">还没有账号?</span>
+                    <a href="#" class="text-primary hover:text-primary-dark font-medium ml-1">立即注册</a>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-neutral-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-neutral-500">其他登录方式</span>
+                    </div>
+                </div>
+                <div class="flex justify-center space-x-6">
+                    <button type="button" class="text-neutral-600 hover:text-neutral-800">
+                        <i class="fa fa-weixin text-2xl"></i>
+                    </button>
+                    <button type="button" class="text-neutral-600 hover:text-neutral-800">
+                        <i class="fa fa-qq text-2xl"></i>
+                    </button>
+                    <button type="button" class="text-neutral-600 hover:text-neutral-800">
+                        <i class="fa fa-envelope text-2xl"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="app" class="hidden min-h-screen bg-neutral-100">
+        <!-- 顶部导航栏 -->
+        <header class="bg-white shadow-sm safe-top">
+            <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <!-- 移动端菜单按钮 -->
+                        <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none touch-target">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <button id="sidebar-toggle" class="hidden md:p-2 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <div class="flex-shrink-0 flex items-center ml-2 md:ml-0">
+                            <img class="h-8 w-auto" src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/94914cce979541a78b3d043de177bcd3~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202602241315559238F1301F01696CEF7D&rrcfp=f06b921b&x-expires=1774502189&x-signature=cHZcpkki7K46SFpLjgaXS5cizpA%3D" alt="企配五行">
+                            <span class="ml-2 text-lg font-semibold text-primary hidden md:block" data-i18n="common.title">企配五行</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <!-- 移动端搜索按钮 -->
+                        <button id="mobile-search-button" class="md:hidden p-2 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus:outline-none mr-2 touch-target">
+                            <i class="fa fa-search"></i>
+                        </button>
+                        <div class="relative">
+                            <button class="p-1 rounded-full text-neutral-600 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary touch-target">
+                                <span class="sr-only">查看通知</span>
+                                <i class="fa fa-bell"></i>
+                                <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-400 ring-2 ring-white"></span>
+                            </button>
+                        </div>
+                        <!-- 语言切换按钮 -->
+                        <div class="ml-4 relative">
+                            <div>
+                                <button id="language-menu-button" class="max-w-xs bg-white flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary touch-target">
+                                    <span id="current-language">中文</span>
+                                    <i class="fa fa-chevron-down ml-1 text-xs text-neutral-500"></i>
+                                </button>
+                            </div>
+                            <div id="language-menu" class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none z-20" role="menu" aria-orientation="vertical" tabindex="-1">
+                                <a href="#" data-lang="zh" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100" role="menuitem">中文</a>
+                                <a href="#" data-lang="en" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100" role="menuitem">English</a>
+                            </div>
+                        </div>
+                        <div class="ml-4 relative">
+                            <div>
+                                <button id="user-menu-button" class="max-w-xs bg-white flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary touch-target" aria-expanded="false" aria-haspopup="true">
+                                    <span class="sr-only">打开用户菜单</span>
+                                    <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center">
+                                        <span>张</span>
+                                    </div>
+                                    <span class="ml-2 text-neutral-700 hidden md:inline">张总</span>
+                                    <i class="fa fa-chevron-down ml-1 text-xs text-neutral-500 hidden md:inline"></i>
+                                </button>
+                            </div>
+                            <div id="user-menu" class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none z-10" role="menu" aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1">
+                                <a href="#" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100" role="menuitem" data-i18n="common.profile">个人资料</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100" role="menuitem" data-i18n="common.settings">企业设置</a>
+                                <a href="#" id="logout-button" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100" role="menuitem" data-i18n="common.logout">退出登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 移动端搜索栏 -->
+            <div id="mobile-search" class="md:hidden hidden px-4 py-2 bg-neutral-50 border-t border-neutral-200">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa fa-search text-neutral-400"></i>
+                    </div>
+                    <input type="text" class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-neutral-300 rounded-md" placeholder="搜索..." data-i18n="common.search">
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-col md:flex-row">
+            <!-- 侧边导航栏 -->
+            <aside id="sidebar" class="w-full md:w-64 bg-white shadow-sm min-h-screen transition-all duration-300 ease-in-out md:relative absolute z-20 top-16 left-0 h-screen transform -translate-x-full md:translate-x-0">
+                <nav class="mt-5 px-2">
+                    <div class="space-y-1">
+                        <a href="#dashboard" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md bg-primary text-white" data-i18n="common.dashboard">
+                            <i class="fa fa-dashboard mr-3 text-white"></i>
+                            <span>仪表盘</span>
+                        </a>
+                        <a href="#profile" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900" data-i18n="common.profile">
+                            <i class="fa fa-user-circle mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                            <span>负责人档案</span>
+                        </a>
+                        <a href="#candidates" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900" data-i18n="common.candidates">
+                            <i class="fa fa-users mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                            <span>候选人管理</span>
+                        </a>
+                        <a href="#matching" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900" data-i18n="common.matching">
+                            <i class="fa fa-line-chart mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                            <span>五行匹配分析</span>
+                        </a>
+                        <a href="#reports" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900" data-i18n="common.reports">
+                            <i class="fa fa-file-text mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                            <span>报告生成</span>
+                        </a>
+                        <a href="#settings" class="nav-item group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900" data-i18n="common.settings">
+                            <i class="fa fa-cog mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="px-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+                            帮助与支持
+                        </h3>
+                        <div class="mt-1 space-y-1">
+                            <a href="#" class="group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900">
+                                <i class="fa fa-question-circle mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                                <span>使用指南</span>
+                            </a>
+                            <a href="#" class="group flex items-center px-2 py-2 text-base font-medium rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900">
+                                <i class="fa fa-life-ring mr-3 text-neutral-500 group-hover:text-neutral-700"></i>
+                                <span>联系客服</span>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- 主内容区域 -->
+            <main class="flex-1 py-6 px-4 sm:px-6 lg:px-8 md:ml-0">
+                <!-- 仪表盘页面 -->
+                <div id="dashboard-page" class="page-content">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">仪表盘</h1>
+                        <p class="mt-1 text-sm text-neutral-600">欢迎回来，张总！查看您的招聘数据分析和匹配概况。</p>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-primary rounded-md p-3">
+                                        <i class="fa fa-users text-white"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-neutral-500 truncate">候选人总数</dt>
+                                            <dd class="flex items-baseline">
+                                                <div class="text-2xl font-semibold text-neutral-900">128</div>
+                                                <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
+                                                    <i class="fa fa-arrow-up"></i>
+                                                    <span class="sr-only">增加</span>
+                                                    12%
+                                                </div>
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-neutral-50 px-5 py-3">
+                                <div class="text-sm">
+                                    <a href="#candidates" class="font-medium text-primary hover:text-primary-dark">
+                                        查看所有候选人 <i class="fa fa-arrow-right ml-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                                        <i class="fa fa-check-circle text-white"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-neutral-500 truncate">高匹配度人才</dt>
+                                            <dd class="flex items-baseline">
+                                                <div class="text-2xl font-semibold text-neutral-900">32</div>
+                                                <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
+                                                    <i class="fa fa-arrow-up"></i>
+                                                    <span class="sr-only">增加</span>
+                                                    8%
+                                                </div>
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-neutral-50 px-5 py-3">
+                                <div class="text-sm">
+                                    <a href="#matching" class="font-medium text-green-600 hover:text-green-700">
+                                        查看匹配详情 <i class="fa fa-arrow-right ml-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                                        <i class="fa fa-clock-o text-white"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-neutral-500 truncate">待处理评估</dt>
+                                            <dd class="flex items-baseline">
+                                                <div class="text-2xl font-semibold text-neutral-900">18</div>
+                                                <div class="ml-2 flex items-baseline text-sm font-semibold text-red-600">
+                                                    <i class="fa fa-arrow-up"></i>
+                                                    <span class="sr-only">增加</span>
+                                                    24%
+                                                </div>
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-neutral-50 px-5 py-3">
+                                <div class="text-sm">
+                                    <a href="#" class="font-medium text-yellow-600 hover:text-yellow-700">
+                                        立即处理 <i class="fa fa-arrow-right ml-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+                                        <i class="fa fa-file-text text-white"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-neutral-500 truncate">已生成报告</dt>
+                                            <dd class="flex items-baseline">
+                                                <div class="text-2xl font-semibold text-neutral-900">45</div>
+                                                <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
+                                                    <i class="fa fa-arrow-up"></i>
+                                                    <span class="sr-only">增加</span>
+                                                    16%
+                                                </div>
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-neutral-50 px-5 py-3">
+                                <div class="text-sm">
+                                    <a href="#reports" class="font-medium text-blue-600 hover:text-blue-700">
+                                        查看所有报告 <i class="fa fa-arrow-right ml-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <h2 class="text-lg font-medium text-neutral-900 mb-4">候选人匹配度分布</h2>
+                                <div class="h-80">
+                                    <canvas id="matching-distribution-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="px-4 py-5 sm:p-6">
+                                <h2 class="text-lg font-medium text-neutral-900 mb-4">五行属性分布</h2>
+                                <div class="h-80">
+                                    <canvas id="element-distribution-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最近活动 -->
+                    <div class="mt-8">
+                        <h2 class="text-lg font-medium text-neutral-900 mb-4">最近活动</h2>
+                        <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                            <ul class="divide-y divide-neutral-200">
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="text-sm font-medium text-neutral-900 truncate">
+                                                李小明的匹配报告已生成
+                                            </p>
+                                            <div class="ml-2 flex-shrink-0 flex">
+                                                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                    高匹配
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-neutral-500">
+                                                    <i class="fa fa-user-circle flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                    销售总监岗位
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-neutral-500 sm:mt-0">
+                                                <i class="fa fa-clock-o flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                <p>
+                                                    10分钟前
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="text-sm font-medium text-neutral-900 truncate">
+                                                王小红完成了命理信息采集
+                                            </p>
+                                            <div class="ml-2 flex-shrink-0 flex">
+                                                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                                    新候选人
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-neutral-500">
+                                                    <i class="fa fa-user-circle flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                    技术总监岗位
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-neutral-500 sm:mt-0">
+                                                <i class="fa fa-clock-o flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                <p>
+                                                    1小时前
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="text-sm font-medium text-neutral-900 truncate">
+                                                张总更新了企业命理画像
+                                            </p>
+                                            <div class="ml-2 flex-shrink-0 flex">
+                                                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                                    系统更新
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-neutral-500">
+                                                    <i class="fa fa-building flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                    企业命理档案
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-neutral-500 sm:mt-0">
+                                                <i class="fa fa-clock-o flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                <p>
+                                                    3小时前
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="text-sm font-medium text-neutral-900 truncate">
+                                                赵强的匹配报告已生成
+                                            </p>
+                                            <div class="ml-2 flex-shrink-0 flex">
+                                                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                    中等匹配
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-neutral-500">
+                                                    <i class="fa fa-user-circle flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                    财务经理岗位
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-neutral-500 sm:mt-0">
+                                                <i class="fa fa-clock-o flex-shrink-0 mr-1.5 text-neutral-400"></i>
+                                                <p>
+                                                    昨天
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 负责人档案页面 -->
+                <div id="profile-page" class="page-content hidden">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">负责人命理档案</h1>
+                        <p class="mt-1 text-sm text-neutral-600">管理企业核心负责人的命理信息，生成企业命理画像。</p>
+                    </div>
+
+                    <!-- 负责人卡片 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+                        <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+                            <h2 class="text-lg leading-6 font-medium text-neutral-900">核心负责人信息</h2>
+                            <button id="add-leader-btn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                <i class="fa fa-plus mr-2"></i> 添加负责人
+                            </button>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                    <!-- 负责人1 -->
+                                    <div class="bg-neutral-50 overflow-hidden shadow rounded-lg p-5 border-l-4 border-primary">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-lg font-medium text-neutral-900">张总</h3>
+                                            <div class="flex space-x-2">
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-pencil"></i>
+                                                </button>
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 text-sm text-neutral-500">创始人 / CEO</p>
+                                        <div class="mt-4 space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">出生日期:</span>
+                                                <span class="text-sm text-neutral-900">1985-06-15</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">日主五行:</span>
+                                                <span class="text-sm font-medium text-neutral-900">火旺</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">喜用神:</span>
+                                                <span class="text-sm font-medium text-neutral-900">水、金</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-4 border-t border-neutral-200">
+                                            <a href="#" class="text-sm font-medium text-primary hover:text-primary-dark">
+                                                查看详细命理分析 <i class="fa fa-arrow-right ml-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- 负责人2 -->
+                                    <div class="bg-neutral-50 overflow-hidden shadow rounded-lg p-5 border-l-4 border-blue-500">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-lg font-medium text-neutral-900">李总</h3>
+                                            <div class="flex space-x-2">
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-pencil"></i>
+                                                </button>
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 text-sm text-neutral-500">联合创始人 / CTO</p>
+                                        <div class="mt-4 space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">出生日期:</span>
+                                                <span class="text-sm text-neutral-900">1987-09-23</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">日主五行:</span>
+                                                <span class="text-sm font-medium text-neutral-900">水旺</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">喜用神:</span>
+                                                <span class="text-sm font-medium text-neutral-900">金、土</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-4 border-t border-neutral-200">
+                                            <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700">
+                                                查看详细命理分析 <i class="fa fa-arrow-right ml-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- 负责人3 -->
+                                    <div class="bg-neutral-50 overflow-hidden shadow rounded-lg p-5 border-l-4 border-green-500">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-lg font-medium text-neutral-900">王总</h3>
+                                            <div class="flex space-x-2">
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-pencil"></i>
+                                                </button>
+                                                <button class="text-neutral-500 hover:text-neutral-700">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 text-sm text-neutral-500">联合创始人 / CFO</p>
+                                        <div class="mt-4 space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">出生日期:</span>
+                                                <span class="text-sm text-neutral-900">1984-12-08</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">日主五行:</span>
+                                                <span class="text-sm font-medium text-neutral-900">金旺</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-sm text-neutral-500">喜用神:</span>
+                                                <span class="text-sm font-medium text-neutral-900">火、木</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-4 border-t border-neutral-200">
+                                            <a href="#" class="text-sm font-medium text-green-600 hover:text-green-700">
+                                                查看详细命理分析 <i class="fa fa-arrow-right ml-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 企业命理画像 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg leading-6 font-medium text-neutral-900">企业命理画像</h2>
+                            <p class="mt-1 max-w-2xl text-sm text-neutral-500">基于核心负责人信息生成的企业整体命理特质分析。</p>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    <!-- 企业五行特质 -->
+                                    <div>
+                                        <h3 class="text-base font-medium text-neutral-900 mb-4">核心五行特质</h3>
+                                        <div class="h-64">
+                                            <canvas id="company-elements-chart"></canvas>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 企业命理特点 -->
+                                    <div>
+                                        <h3 class="text-base font-medium text-neutral-900 mb-4">企业命理特点</h3>
+                                        <div class="space-y-4">
+                                            <div class="bg-neutral-50 p-4 rounded-md">
+                                                <h4 class="font-medium text-neutral-900 mb-2">事业发展偏好</h4>
+                                                <ul class="list-disc pl-5 text-sm text-neutral-600 space-y-1">
+                                                    <li>适合发展与火、金相关行业，如科技、金融、能源等</li>
+                                                    <li>团队协作模式偏向创新与执行并重</li>
+                                                    <li>在夏季和秋季运势较好，春季需谨慎决策</li>
+                                                </ul>
+                                            </div>
+                                            <div class="bg-neutral-50 p-4 rounded-md">
+                                                <h4 class="font-medium text-neutral-900 mb-2">财运走势特点</h4>
+                                                <ul class="list-disc pl-5 text-sm text-neutral-600 space-y-1">
+                                                    <li>财运整体稳健，中年时期财运最旺</li>
+                                                    <li>适合稳健投资，避免过度冒险</li>
+                                                    <li>水年和金年财运较佳，火年需注意财务风险</li>
+                                                </ul>
+                                            </div>
+                                            <div class="bg-neutral-50 p-4 rounded-md">
+                                                <h4 class="font-medium text-neutral-900 mb-2">团队互补需求</h4>
+                                                <ul class="list-disc pl-5 text-sm text-neutral-600 space-y-1">
+                                                    <li>需要补充土属性人才，增强团队稳定性</li>
+                                                    <li>适合吸纳具有水属性特质的创新型人才</li>
+                                                    <li>管理岗位宜选用木属性人才，平衡决策风格</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 候选人管理页面 -->
+                <div id="candidates-page" class="page-content hidden">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">候选人管理</h1>
+                        <p class="mt-1 text-sm text-neutral-600">管理和跟踪所有候选人信息，查看命理分析结果。</p>
+                    </div>
+
+                    <!-- 操作栏 -->
+                    <div class="bg-white shadow-sm rounded-md p-4 mb-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-center">
+                            <div class="flex items-center mb-4 sm:mb-0">
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fa fa-search text-neutral-400"></i>
+                                    </div>
+                                    <input type="text" class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-neutral-300 rounded-md" placeholder="搜索候选人...">
+                                </div>
+                                <div class="ml-4">
+                                    <select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                        <option>所有岗位</option>
+                                        <option>技术岗位</option>
+                                        <option>销售岗位</option>
+                                        <option>财务岗位</option>
+                                        <option>管理岗位</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                    <i class="fa fa-plus mr-2"></i> 添加候选人
+                                </button>
+                                <button class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-neutral-700 bg-white hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                    <i class="fa fa-upload mr-2"></i> 批量导入
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 候选人列表 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                        <table class="min-w-full divide-y divide-neutral-200">
+                            <thead class="bg-neutral-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                        候选人
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                        岗位
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                        日主五行
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                        综合匹配度
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                        状态
+                                    </th>
+                                    <th scope="col" class="relative px-6 py-3">
+                                        <span class="sr-only">操作</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-neutral-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-500 text-white flex items-center justify-center">
+                                                <span>李</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-neutral-900">李小明</div>
+                                                <div class="text-sm text-neutral-500">lixiaoming@example.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-neutral-900">销售总监</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                            火旺
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-neutral-200 rounded-full h-2.5">
+                                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 92%"></div>
+                                            </div>
+                                            <span class="ml-2 text-sm text-neutral-900">92%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            已完成
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">编辑</a>
+                                        <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-purple-500 text-white flex items-center justify-center">
+                                                <span>王</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-neutral-900">王小红</div>
+                                                <div class="text-sm text-neutral-500">wangxiaohong@example.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-neutral-900">技术总监</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            水旺
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-neutral-200 rounded-full h-2.5">
+                                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 85%"></div>
+                                            </div>
+                                            <span class="ml-2 text-sm text-neutral-900">85%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                            待完善
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">编辑</a>
+                                        <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-500 text-white flex items-center justify-center">
+                                                <span>赵</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-neutral-900">赵强</div>
+                                                <div class="text-sm text-neutral-500">zhaoqiang@example.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-neutral-900">财务经理</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                            金旺
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-neutral-200 rounded-full h-2.5">
+                                                <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 72%"></div>
+                                            </div>
+                                            <span class="ml-2 text-sm text-neutral-900">72%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            已完成
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">编辑</a>
+                                        <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-500 text-white flex items-center justify-center">
+                                                <span>陈</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-neutral-900">陈静</div>
+                                                <div class="text-sm text-neutral-500">chenjing@example.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-neutral-900">人力资源总监</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                            土旺
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-neutral-200 rounded-full h-2.5">
+                                                <div class="bg-red-500 h-2.5 rounded-full" style="width: 45%"></div>
+                                            </div>
+                                            <span class="ml-2 text-sm text-neutral-900">45%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                            未完成
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">编辑</a>
+                                        <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-500 text-white flex items-center justify-center">
+                                                <span>刘</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-neutral-900">刘伟</div>
+                                                <div class="text-sm text-neutral-500">liuwei@example.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-neutral-900">市场总监</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            木旺
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-neutral-200 rounded-full h-2.5">
+                                                <div class="bg-yellow-500 h-2.5 rounded-full" style="width: 68%"></div>
+                                            </div>
+                                            <span class="ml-2 text-sm text-neutral-900">68%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            已完成
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                        <a href="#" class="text-primary hover:text-primary-dark mr-3">编辑</a>
+                                        <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="flex-1 flex justify-between sm:hidden">
+                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-neutral-300 text-sm font-medium rounded-md text-neutral-700 bg-white hover:bg-neutral-50">
+                                上一页
+                            </a>
+                            <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-neutral-300 text-sm font-medium rounded-md text-neutral-700 bg-white hover:bg-neutral-50">
+                                下一页
+                            </a>
+                        </div>
+                        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-sm text-neutral-700">
+                                    显示 <span class="font-medium">1</span> 到 <span class="font-medium">5</span> 条，共 <span class="font-medium">28</span> 条记录
+                                </p>
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-neutral-300 bg-white text-sm font-medium text-neutral-500 hover:bg-neutral-50">
+                                        <span class="sr-only">上一页</span>
+                                        <i class="fa fa-chevron-left"></i>
+                                    </a>
+                                    <a href="#" aria-current="page" class="z-10 bg-primary border-primary text-white relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        1
+                                    </a>
+                                    <a href="#" class="bg-white border-neutral-300 text-neutral-500 hover:bg-neutral-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        2
+                                    </a>
+                                    <a href="#" class="bg-white border-neutral-300 text-neutral-500 hover:bg-neutral-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        3
+                                    </a>
+                                    <span class="relative inline-flex items-center px-4 py-2 border border-neutral-300 bg-white text-sm font-medium text-neutral-700">
+                                        ...
+                                    </span>
+                                    <a href="#" class="bg-white border-neutral-300 text-neutral-500 hover:bg-neutral-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                        6
+                                    </a>
+                                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-neutral-300 bg-white text-sm font-medium text-neutral-500 hover:bg-neutral-50">
+                                        <span class="sr-only">下一页</span>
+                                        <i class="fa fa-chevron-right"></i>
+                                    </a>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 五行匹配分析页面 -->
+                <div id="matching-page" class="page-content hidden">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">五行匹配分析</h1>
+                        <p class="mt-1 text-sm text-neutral-600">分析候选人与企业及负责人的五行匹配度。</p>
+                    </div>
+
+                    <!-- 候选人选择 -->
+                    <div class="bg-white shadow-sm rounded-md p-4 mb-6">
+                        <h2 class="text-lg font-medium text-neutral-900 mb-4">选择候选人</h2>
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                            <div>
+                                <label for="candidate-select" class="block text-sm font-medium text-neutral-700 mb-1">候选人</label>
+                                <select id="candidate-select" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                    <option value="1">李小明 - 销售总监</option>
+                                    <option value="2">王小红 - 技术总监</option>
+                                    <option value="3">赵强 - 财务经理</option>
+                                    <option value="4">陈静 - 人力资源总监</option>
+                                    <option value="5">刘伟 - 市场总监</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="leader-select" class="block text-sm font-medium text-neutral-700 mb-1">匹配负责人</label>
+                                <select id="leader-select" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                    <option value="1">张总 (CEO)</option>
+                                    <option value="2">李总 (CTO)</option>
+                                    <option value="3">王总 (CFO)</option>
+                                    <option value="4">综合匹配</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button id="analyze-btn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary w-full">
+                                    <i class="fa fa-line-chart mr-2"></i> 开始分析
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 匹配结果 -->
+                    <div id="matching-result" class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+                        <div class="px-4 py-5 sm:px-6 bg-green-50 border-b border-green-200">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fa fa-check-circle text-green-500 text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-lg leading-6 font-medium text-green-900">
+                                        匹配分析结果
+                                    </h3>
+                                    <p class="mt-1 max-w-2xl text-sm text-green-800">
+                                        李小明 与 张总 (CEO) 的综合匹配度为 <span class="font-bold">92%</span>，属于 <span class="font-bold">S级</span> 高匹配。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <!-- 匹配度雷达图 -->
+                                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    <div>
+                                        <h3 class="text-base font-medium text-neutral-900 mb-4">三维度匹配分析</h3>
+                                        <div class="h-80">
+                                            <canvas id="matching-radar-chart"></canvas>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 五行分布对比 -->
+                                    <div>
+                                        <h3 class="text-base font-medium text-neutral-900 mb-4">五行分布对比</h3>
+                                        <div class="h-80">
+                                            <canvas id="elements-comparison-chart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 详细分析 -->
+                                <div class="mt-8">
+                                    <h3 class="text-base font-medium text-neutral-900 mb-4">详细分析</h3>
+                                    <div class="space-y-6">
+                                        <!-- 事业适配 -->
+                                        <div class="bg-blue-50 p-4 rounded-md">
+                                            <h4 class="flex items-center text-lg font-medium text-blue-900 mb-2">
+                                                <i class="fa fa-briefcase mr-2"></i> 事业适配 (95%)
+                                            </h4>
+                                            <div class="space-y-2 text-sm text-blue-800">
+                                                <p><span class="font-medium">行业五行契合度:</span> 候选人火旺特质与企业科技行业高度契合，能为企业带来创新活力。</p>
+                                                <p><span class="font-medium">岗位特质匹配度:</span> 销售岗位需要火旺特质，候选人日主火旺，沟通能力强，适合开拓市场。</p>
+                                                <p><span class="font-medium">十神格局适配性:</span> 候选人财星透出，与负责人官星相生，有利于企业业务拓展。</p>
+                                                <p><span class="font-medium">大运流年匹配:</span> 候选人目前行金运，与企业发展周期相符，未来3-5年将助力企业成长。</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- 财运协同 -->
+                                        <div class="bg-green-50 p-4 rounded-md">
+                                            <h4 class="flex items-center text-lg font-medium text-green-900 mb-2">
+                                                <i class="fa fa-money mr-2"></i> 财运协同 (88%)
+                                            </h4>
+                                            <div class="space-y-2 text-sm text-green-800">
+                                                <p><span class="font-medium">财星状态:</span> 候选人财星旺相，且与负责人财星互补，有助于企业财运提升。</p>
+                                                <p><span class="font-medium">财运周期同步性:</span> 候选人与负责人财运周期高度同步，未来2年将是财运高峰期。</p>
+                                                <p><span class="font-medium">食伤生财能力:</span> 候选人食伤旺，具备良好的创富能力，能为企业带来新的盈利点。</p>
+                                                <p><span class="font-medium">比劫分财风险:</span> 风险较低，候选人不会对企业财运造成负面影响。</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- 协作契合 -->
+                                        <div class="bg-purple-50 p-4 rounded-md">
+                                            <h4 class="flex items-center text-lg font-medium text-purple-900 mb-2">
+                                                <i class="fa fa-users mr-2"></i> 协作契合 (93%)
+                                            </h4>
+                                            <div class="space-y-2 text-sm text-purple-800">
+                                                <p><span class="font-medium">五行相生相克关系:</span> 候选人火旺生负责人土，形成相生关系，协作顺畅。</p>
+                                                <p><span class="font-medium">日主关系:</span> 候选人与负责人日主相合，沟通成本低，默契度高。</p>
+                                                <p><span class="font-medium">性格特质互补性:</span> 候选人外向主动，负责人稳重决策，性格互补，相得益彰。</p>
+                                                <p><span class="font-medium">沟通模式匹配:</span> 双方沟通模式高度匹配，能有效传递信息和想法。</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 用人建议 -->
+                                <div class="mt-8 bg-yellow-50 p-4 rounded-md">
+                                    <h3 class="flex items-center text-lg font-medium text-yellow-900 mb-2">
+                                        <i class="fa fa-lightbulb-o mr-2"></i> 用人建议
+                                    </h3>
+                                    <div class="space-y-2 text-sm text-yellow-800">
+                                        <p><i class="fa fa-check-circle text-green-500 mr-1"></i> <span class="font-medium">优势互补点:</span> 候选人的创新能力与开拓精神将有效弥补团队在市场拓展方面的不足。</p>
+                                        <p><i class="fa fa-exclamation-triangle text-yellow-500 mr-1"></i> <span class="font-medium">潜在风险点:</span> 候选人火旺可能有时过于激进，建议在决策流程中加入更多审核环节。</p>
+                                        <p><i class="fa fa-handshake-o text-blue-500 mr-1"></i> <span class="font-medium">最佳协作方式:</span> 建议负责人与候选人形成"决策-执行"的互补模式，充分发挥各自优势。</p>
+                                        <p><i class="fa fa-line-chart text-purple-500 mr-1"></i> <span class="font-medium">发展建议:</span> 可考虑让候选人负责新业务开拓，同时配备土属性人才辅助，平衡团队五行。</p>
+                                    </div>
+                                </div>
+
+                                <!-- 操作按钮 -->
+                                <div class="mt-8 flex justify-end space-x-3">
+                                    <button class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-neutral-700 bg-white hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                        <i class="fa fa-print mr-2"></i> 打印报告
+                                    </button>
+                                    <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                        <i class="fa fa-download mr-2"></i> 导出报告
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 候选人对比 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg leading-6 font-medium text-neutral-900">候选人对比</h2>
+                            <p class="mt-1 max-w-2xl text-sm text-neutral-500">选择多个候选人进行匹配度对比分析。</p>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex flex-wrap gap-3 mb-6">
+                                    <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                        李小明 (销售总监)
+                                        <button class="ml-2 text-blue-500 hover:text-blue-700">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                        王小红 (技术总监)
+                                        <button class="ml-2 text-green-500 hover:text-green-700">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                                        赵强 (财务经理)
+                                        <button class="ml-2 text-yellow-500 hover:text-yellow-700">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <button class="inline-flex items-center px-3 py-1 border border-dashed border-neutral-300 rounded-full text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+                                        <i class="fa fa-plus mr-1"></i> 添加候选人
+                                    </button>
+                                </div>
+                                
+                                <!-- 对比图表 -->
+                                <div class="h-80">
+                                    <canvas id="candidates-comparison-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 报告生成页面 -->
+                <div id="reports-page" class="page-content hidden">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">报告生成</h1>
+                        <p class="mt-1 text-sm text-neutral-600">生成和管理候选人匹配报告。</p>
+                    </div>
+
+                    <!-- 报告生成表单 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg leading-6 font-medium text-neutral-900">生成新报告</h2>
+                            <p class="mt-1 max-w-2xl text-sm text-neutral-500">选择候选人并配置报告选项。</p>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    <div>
+                                        <label for="report-candidate" class="block text-sm font-medium text-neutral-700 mb-1">候选人</label>
+                                        <select id="report-candidate" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="1">李小明 - 销售总监</option>
+                                            <option value="2">王小红 - 技术总监</option>
+                                            <option value="3">赵强 - 财务经理</option>
+                                            <option value="4">陈静 - 人力资源总监</option>
+                                            <option value="5">刘伟 - 市场总监</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="report-type" class="block text-sm font-medium text-neutral-700 mb-1">报告类型</label>
+                                        <select id="report-type" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="1">个人命理报告</option>
+                                            <option value="2">匹配度报告</option>
+                                            <option value="3">招聘决策报告</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="report-template" class="block text-sm font-medium text-neutral-700 mb-1">报告模板</label>
+                                        <select id="report-template" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="1">简洁版</option>
+                                            <option value="2">详细版</option>
+                                            <option value="3">专业版</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="report-format" class="block text-sm font-medium text-neutral-700 mb-1">导出格式</label>
+                                        <select id="report-format" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="1">PDF</option>
+                                            <option value="2">Word</option>
+                                            <option value="3">Excel</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mt-6">
+                                    <label for="report-title" class="block text-sm font-medium text-neutral-700 mb-1">报告标题</label>
+                                    <input type="text" id="report-title" class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md" placeholder="输入报告标题（可选）">
+                                </div>
+
+                                <div class="mt-6">
+                                    <label class="block text-sm font-medium text-neutral-700 mb-1">包含内容</label>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <input id="include-basic" name="include-basic" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded" checked>
+                                            <label for="include-basic" class="ml-2 block text-sm text-neutral-700">基本信息</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input id="include-bazi" name="include-bazi" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded" checked>
+                                            <label for="include-bazi" class="ml-2 block text-sm text-neutral-700">八字排盘</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input id="include-matching" name="include-matching" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded" checked>
+                                            <label for="include-matching" class="ml-2 block text-sm text-neutral-700">匹配分析</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input id="include-suggestion" name="include-suggestion" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded" checked>
+                                            <label for="include-suggestion" class="ml-2 block text-sm text-neutral-700">用人建议</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input id="include-charts" name="include-charts" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded" checked>
+                                            <label for="include-charts" class="ml-2 block text-sm text-neutral-700">图表可视化</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-6 flex justify-end">
+                                    <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                        <i class="fa fa-file-text mr-2"></i> 生成报告
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 历史报告列表 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg leading-6 font-medium text-neutral-900">历史报告</h2>
+                            <p class="mt-1 max-w-2xl text-sm text-neutral-500">查看和管理已生成的报告。</p>
+                        </div>
+                        <div class="border-t border-neutral-200">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                                    <div class="relative mb-4 sm:mb-0">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fa fa-search text-neutral-400"></i>
+                                        </div>
+                                        <input type="text" class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-neutral-300 rounded-md" placeholder="搜索报告...">
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <select class="focus:ring-primary focus:border-primary block w-full sm:text-sm border-neutral-300 rounded-md">
+                                            <option>所有类型</option>
+                                            <option>个人命理报告</option>
+                                            <option>匹配度报告</option>
+                                            <option>招聘决策报告</option>
+                                        </select>
+                                        <button class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-neutral-700 bg-white hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                            <i class="fa fa-filter mr-1"></i> 筛选
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                                        <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                                            <div class="shadow overflow-hidden border-b border-neutral-200 sm:rounded-lg">
+                                                <table class="min-w-full divide-y divide-neutral-200">
+                                                    <thead class="bg-neutral-50">
+                                                        <tr>
+                                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                                                报告名称
+                                                            </th>
+                                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                                                候选人
+                                                            </th>
+                                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                                                类型
+                                                            </th>
+                                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                                                生成时间
+                                                            </th>
+                                                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                                                                生成人
+                                                            </th>
+                                                            <th scope="col" class="relative px-6 py-3">
+                                                                <span class="sr-only">操作</span>
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="bg-white divide-y divide-neutral-200">
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm font-medium text-neutral-900">李小明 - 销售总监匹配报告</div>
+                                                                <div class="text-xs text-neutral-500">匹配度: 92% (S级)</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm text-neutral-900">李小明</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                                                    匹配度报告
+                                                                </span>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                2023-06-15 10:30
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                张总
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">下载</a>
+                                                                <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm font-medium text-neutral-900">王小红 - 技术总监命理分析</div>
+                                                                <div class="text-xs text-neutral-500">个人命理报告</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm text-neutral-900">王小红</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                                    个人命理报告
+                                                                </span>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                2023-06-14 15:45
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                张总
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">下载</a>
+                                                                <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm font-medium text-neutral-900">赵强 - 财务经理招聘决策报告</div>
+                                                                <div class="text-xs text-neutral-500">匹配度: 72% (B级)</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm text-neutral-900">赵强</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                                                    招聘决策报告
+                                                                </span>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                2023-06-12 09:15
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                王总
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">下载</a>
+                                                                <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm font-medium text-neutral-900">刘伟 - 市场总监匹配报告</div>
+                                                                <div class="text-xs text-neutral-500">匹配度: 68% (B级)</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <div class="text-sm text-neutral-900">刘伟</div>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                                                    匹配度报告
+                                                                </span>
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                2023-06-10 14:20
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
+                                                                张总
+                                                            </td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">查看</a>
+                                                                <a href="#" class="text-primary hover:text-primary-dark mr-3">下载</a>
+                                                                <a href="#" class="text-red-600 hover:text-red-800">删除</a>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 分页 -->
+                                <div class="mt-6 flex items-center justify-between">
+                                    <div class="flex-1 flex justify-between sm:hidden">
+                                        <a href="#" class="relative inline-flex items-center px-4 py-2 border border-neutral-300 text-sm font-medium rounded-md text-neutral-700 bg-white hover:bg-neutral-50">
+                                            上一页
+                                        </a>
+                                        <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-neutral-300 text-sm font-medium rounded-md text-neutral-700 bg-white hover:bg-neutral-50">
+                                            下一页
+                                        </a>
+                                    </div>
+                                    <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                                        <div>
+                                            <p class="text-sm text-neutral-700">
+                                                显示 <span class="font-medium">1</span> 到 <span class="font-medium">4</span> 条，共 <span class="font-medium">12</span> 条记录
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-neutral-300 bg-white text-sm font-medium text-neutral-500 hover:bg-neutral-50">
+                                                    <span class="sr-only">上一页</span>
+                                                    <i class="fa fa-chevron-left"></i>
+                                                </a>
+                                                <a href="#" aria-current="page" class="z-10 bg-primary border-primary text-white relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                                    1
+                                                </a>
+                                                <a href="#" class="bg-white border-neutral-300 text-neutral-500 hover:bg-neutral-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                                    2
+                                                </a>
+                                                <a href="#" class="bg-white border-neutral-300 text-neutral-500 hover:bg-neutral-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                                    3
+                                                </a>
+                                                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-neutral-300 bg-white text-sm font-medium text-neutral-500 hover:bg-neutral-50">
+                                                    <span class="sr-only">下一页</span>
+                                                    <i class="fa fa-chevron-right"></i>
+                                                </a>
+                                            </nav>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系统设置页面 -->
+                <div id="settings-page" class="page-content hidden">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-neutral-900">系统设置</h1>
+                        <p class="mt-1 text-sm text-neutral-600">管理系统配置和个人偏好设置。</p>
+                    </div>
+
+                    <!-- 设置选项卡 -->
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                        <div class="border-b border-neutral-200">
+                            <nav class="flex -mb-px">
+                                <a href="#" class="border-primary text-primary whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                                    企业信息
+                                </a>
+                                <a href="#" class="border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                                    账号安全
+                                </a>
+                                <a href="#" class="border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                                    通知设置
+                                </a>
+                                <a href="#" class="border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                                    匹配设置
+                                </a>
+                                <a href="#" class="border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                                    数据管理
+                                </a>
+                            </nav>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <div class="space-y-6">
+                                <div>
+                                    <h2 class="text-lg font-medium text-neutral-900 mb-4">企业基本信息</h2>
+                                    <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                                        <div class="sm:col-span-3">
+                                            <label for="company-name" class="block text-sm font-medium text-neutral-700 mb-1">企业名称</label>
+                                            <input type="text" id="company-name" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" value="科技创新有限公司">
+                                        </div>
+
+                                        <div class="sm:col-span-3">
+                                            <label for="industry" class="block text-sm font-medium text-neutral-700 mb-1">所属行业</label>
+                                            <select id="industry" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                                <option selected>科技/互联网</option>
+                                                <option>金融/投资</option>
+                                                <option>教育/培训</option>
+                                                <option>医疗/健康</option>
+                                                <option>制造/工业</option>
+                                                <option>其他</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="sm:col-span-4">
+                                            <label for="company-address" class="block text-sm font-medium text-neutral-700 mb-1">企业地址</label>
+                                            <input type="text" id="company-address" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" value="北京市朝阳区科技园区88号">
+                                        </div>
+
+                                        <div class="sm:col-span-2">
+                                            <label for="company-size" class="block text-sm font-medium text-neutral-700 mb-1">企业规模</label>
+                                            <select id="company-size" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                                <option>1-50人</option>
+                                                <option selected>51-200人</option>
+                                                <option>201-500人</option>
+                                                <option>501-1000人</option>
+                                                <option>1000人以上</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="sm:col-span-3">
+                                            <label for="contact-name" class="block text-sm font-medium text-neutral-700 mb-1">联系人</label>
+                                            <input type="text" id="contact-name" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" value="张总">
+                                        </div>
+
+                                        <div class="sm:col-span-3">
+                                            <label for="contact-phone" class="block text-sm font-medium text-neutral-700 mb-1">联系电话</label>
+                                            <input type="text" id="contact-phone" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" value="13800138000">
+                                        </div>
+
+                                        <div class="sm:col-span-6">
+                                            <label for="company-description" class="block text-sm font-medium text-neutral-700 mb-1">企业简介</label>
+                                            <textarea id="company-description" rows="3" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">科技创新有限公司成立于2015年，是一家专注于人工智能和大数据分析的高科技企业，致力于为企业提供智能化解决方案。</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-5">
+                                    <div class="flex justify-end">
+                                        <button type="button" class="bg-white py-2 px-4 border border-neutral-300 rounded-md shadow-sm text-sm font-medium text-neutral-700 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary mr-3">
+                                            取消
+                                        </button>
+                                        <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                            保存
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- 添加移动端遮罩层 -->
+        <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden"></div>
+    </div>
+
+    <!-- 添加负责人模态框 -->
+    <div id="add-leader-modal" class="fixed z-10 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-neutral-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-neutral-900 mb-4" id="modal-title">
+                                添加负责人信息
+                            </h3>
+                            <div class="mt-2 space-y-4">
+                                <div class="grid grid-cols-1 gap-y-4 gap-x-4 sm:grid-cols-2">
+                                    <div>
+                                        <label for="leader-name" class="block text-sm font-medium text-neutral-700 mb-1">姓名</label>
+                                        <input type="text" id="leader-name" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" placeholder="请输入姓名">
+                                    </div>
+                                    <div>
+                                        <label for="leader-position" class="block text-sm font-medium text-neutral-700 mb-1">职位</label>
+                                        <input type="text" id="leader-position" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" placeholder="请输入职位">
+                                    </div>
+                                    <div>
+                                        <label for="leader-gender" class="block text-sm font-medium text-neutral-700 mb-1">性别</label>
+                                        <select id="leader-gender" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="male">男</option>
+                                            <option value="female">女</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="calendar-type" class="block text-sm font-medium text-neutral-700 mb-1">日历类型</label>
+                                        <select id="calendar-type" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="gregorian">公历</option>
+                                            <option value="lunar">农历</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="birth-date" class="block text-sm font-medium text-neutral-700 mb-1">出生日期</label>
+                                        <input type="date" id="birth-date" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                    </div>
+                                    <div>
+                                        <label for="birth-hour" class="block text-sm font-medium text-neutral-700 mb-1">出生时辰</label>
+                                        <select id="birth-hour" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md">
+                                            <option value="">请选择时辰</option>
+                                            <option value="23-1">子时 (23:00-01:00)</option>
+                                            <option value="1-3">丑时 (01:00-03:00)</option>
+                                            <option value="3-5">寅时 (03:00-05:00)</option>
+                                            <option value="5-7">卯时 (05:00-07:00)</option>
+                                            <option value="7-9">辰时 (07:00-09:00)</option>
+                                            <option value="9-11">巳时 (09:00-11:00)</option>
+                                            <option value="11-13">午时 (11:00-13:00)</option>
+                                            <option value="13-15">未时 (13:00-15:00)</option>
+                                            <option value="15-17">申时 (15:00-17:00)</option>
+                                            <option value="17-19">酉时 (17:00-19:00)</option>
+                                            <option value="19-21">戌时 (19:00-21:00)</option>
+                                            <option value="21-23">亥时 (21:00-23:00)</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="birth-place" class="block text-sm font-medium text-neutral-700 mb-1">出生地</label>
+                                        <input type="text" id="birth-place" class="focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-neutral-300 rounded-md" placeholder="请输入出生地点">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-neutral-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:ml-3 sm:w-auto sm:text-sm">
+                        保存
+                    </button>
+                    <button type="button" id="close-leader-modal" class="mt-3 w-full inline-flex justify-center rounded-md border border-neutral-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-neutral-700 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化多语言功能
+        function initI18n() {
+            i18next
+                .use(i18nextBrowserLanguageDetector)
+                .init({
+                    lng: localStorage.getItem('language') || 'zh', // 默认中文
+                    fallbackLng: 'zh',
+                    debug: false,
+                    resources: {
+                        zh: {
+                            translation: {
+                                common: {
+                                    dashboard: "仪表盘",
+                                    profile: "负责人档案",
+                                    candidates: "候选人管理",
+                                    matching: "五行匹配分析",
+                                    reports: "报告生成",
+                                    settings: "系统设置",
+                                    logout: "退出登录",
+                                    login: "登录",
+                                    register: "注册",
+                                    email: "邮箱",
+                                    password: "密码",
+                                    rememberMe: "记住我",
+                                    forgotPassword: "忘记密码?",
+                                    submit: "提交",
+                                    cancel: "取消",
+                                    save: "保存",
+                                    delete: "删除",
+                                    edit: "编辑",
+                                    view: "查看",
+                                    add: "添加",
+                                    export: "导出",
+                                    print: "打印",
+                                    search: "搜索",
+                                    filter: "筛选",
+                                    download: "下载"
+                                },
+                                dashboard: {
+                                    title: "仪表盘",
+                                    welcome: "欢迎回来，{{name}}！",
+                                    overview: "查看您的招聘数据分析和匹配概况。",
+                                    totalCandidates: "候选人总数",
+                                    highMatchCandidates: "高匹配度人才",
+                                    pendingEvaluations: "待处理评估",
+                                    reportsGenerated: "已生成报告",
+                                    viewAll: "查看所有",
+                                    matchingDistribution: "候选人匹配度分布",
+                                    elementDistribution: "五行属性分布",
+                                    recentActivities: "最近活动"
+                                },
+                                profile: {
+                                    title: "负责人命理档案",
+                                    description: "管理企业核心负责人的命理信息，生成企业命理画像。",
+                                    coreLeaders: "核心负责人信息",
+                                    addLeader: "添加负责人",
+                                    companyProfile: "企业命理画像",
+                                    coreElements: "核心五行特质",
+                                    careerPreferences: "事业发展偏好",
+                                    financialTrends: "财运走势特点",
+                                    teamComplementarity: "团队互补需求",
+                                    viewDetails: "查看详细命理分析"
+                                },
+                                candidates: {
+                                    title: "候选人管理",
+                                    description: "管理和跟踪所有候选人信息，查看命理分析结果。",
+                                    allPositions: "所有岗位",
+                                    technicalPositions: "技术岗位",
+                                    salesPositions: "销售岗位",
+                                    financePositions: "财务岗位",
+                                    managementPositions: "管理岗位",
+                                    addCandidate: "添加候选人",
+                                    batchImport: "批量导入",
+                                    name: "候选人",
+                                    position: "岗位",
+                                    element: "日主五行",
+                                    matchDegree: "综合匹配度",
+                                    status: "状态",
+                                    actions: "操作",
+                                    completed: "已完成",
+                                    pending: "待完善",
+                                    incomplete: "未完成",
+                                    highMatch: "高匹配",
+                                    mediumMatch: "中等匹配",
+                                    lowMatch: "低匹配",
+                                    newCandidate: "新候选人"
+                                },
+                                matching: {
+                                    title: "五行匹配分析",
+                                    description: "分析候选人与企业及负责人的五行匹配度。",
+                                    selectCandidate: "选择候选人",
+                                    selectLeader: "匹配负责人",
+                                    startAnalysis: "开始分析",
+                                    matchingResult: "匹配分析结果",
+                                    matchDegree: "{{name}} 与 {{leader}} 的综合匹配度为 {{degree}}%，属于 {{level}} 级匹配。",
+                                    threeDimensions: "三维度匹配分析",
+                                    elementComparison: "五行分布对比",
+                                    detailedAnalysis: "详细分析",
+                                    careerFit: "事业适配",
+                                    financialSynergy: "财运协同",
+                                    collaborationFit: "协作契合",
+                                    employmentSuggestions: "用人建议",
+                                    complementaryPoints: "优势互补点",
+                                    riskPoints: "潜在风险点",
+                                    bestCollaboration: "最佳协作方式",
+                                    developmentSuggestions: "发展建议",
+                                    candidateComparison: "候选人对比",
+                                    addCandidate: "添加候选人"
+                                },
+                                reports: {
+                                    title: "报告生成",
+                                    description: "生成和管理候选人匹配报告。",
+                                    generateReport: "生成新报告",
+                                    reportType: "报告类型",
+                                    personalBaziReport: "个人命理报告",
+                                    matchingReport: "匹配度报告",
+                                    recruitmentDecisionReport: "招聘决策报告",
+                                    reportTemplate: "报告模板",
+                                    simpleTemplate: "简洁版",
+                                    detailedTemplate: "详细版",
+                                    professionalTemplate: "专业版",
+                                    exportFormat: "导出格式",
+                                    reportTitle: "报告标题",
+                                    includeContent: "包含内容",
+                                    basicInfo: "基本信息",
+                                    baziChart: "八字排盘",
+                                    matchingAnalysis: "匹配分析",
+                                    suggestions: "用人建议",
+                                    charts: "图表可视化",
+                                    historyReports: "历史报告",
+                                    generatedTime: "生成时间",
+                                    generatedBy: "生成人"
+                                },
+                                settings: {
+                                    title: "系统设置",
+                                    description: "管理系统配置和个人偏好设置。",
+                                    companyInfo: "企业信息",
+                                    accountSecurity: "账号安全",
+                                    notificationSettings: "通知设置",
+                                    matchingSettings: "匹配设置",
+                                    dataManagement: "数据管理",
+                                    basicInfo: "企业基本信息",
+                                    companyName: "企业名称",
+                                    industry: "所属行业",
+                                    address: "企业地址",
+                                    companySize: "企业规模",
+                                    contactPerson: "联系人",
+                                    contactPhone: "联系电话",
+                                    companyDescription: "企业简介"
+                                },
+                                login: {
+                                    title: "企配五行",
+                                    subtitle: "企业人才五行命理匹配系统",
+                                    login: "登录",
+                                    register: "立即注册",
+                                    otherLoginMethods: "其他登录方式",
+                                    enterEmail: "请输入邮箱或手机号",
+                                    enterPassword: "请输入密码"
+                                }
+                            }
+                        },
+                        en: {
+                            translation: {
+                                common: {
+                                    dashboard: "Dashboard",
+                                    profile: "Leadership Profiles",
+                                    candidates: "Candidate Management",
+                                    matching: "Five Elements Analysis",
+                                    reports: "Report Generation",
+                                    settings: "System Settings",
+                                    logout: "Logout",
+                                    login: "Login",
+                                    register: "Register",
+                                    email: "Email",
+                                    password: "Password",
+                                    rememberMe: "Remember me",
+                                    forgotPassword: "Forgot password?",
+                                    submit: "Submit",
+                                    cancel: "Cancel",
+                                    save: "Save",
+                                    delete: "Delete",
+                                    edit: "Edit",
+                                    view: "View",
+                                    add: "Add",
+                                    export: "Export",
+                                    print: "Print",
+                                    search: "Search",
+                                    filter: "Filter",
+                                    download: "Download"
+                                },
+                                dashboard: {
+                                    title: "Dashboard",
+                                    welcome: "Welcome back, {{name}}!",
+                                    overview: "View your recruitment data analysis and matching overview.",
+                                    totalCandidates: "Total Candidates",
+                                    highMatchCandidates: "High Match Candidates",
+                                    pendingEvaluations: "Pending Evaluations",
+                                    reportsGenerated: "Reports Generated",
+                                    viewAll: "View All",
+                                    matchingDistribution: "Candidate Matching Distribution",
+                                    elementDistribution: "Five Elements Distribution",
+                                    recentActivities: "Recent Activities"
+                                },
+                                profile: {
+                                    title: "Leadership Profiles",
+                                    description: "Manage the命理 information of core leaders and generate company命理 profile.",
+                                    coreLeaders: "Core Leadership Information",
+                                    addLeader: "Add Leader",
+                                    companyProfile: "Company命理 Profile",
+                                    coreElements: "Core Five Elements Traits",
+                                    careerPreferences: "Career Development Preferences",
+                                    financialTrends: "Financial Trend Characteristics",
+                                    teamComplementarity: "Team Complementarity Needs",
+                                    viewDetails: "View Detailed命理 Analysis"
+                                },
+                                candidates: {
+                                    title: "Candidate Management",
+                                    description: "Manage and track all candidate information, view命理 analysis results.",
+                                    allPositions: "All Positions",
+                                    technicalPositions: "Technical Positions",
+                                    salesPositions: "Sales Positions",
+                                    financePositions: "Finance Positions",
+                                    managementPositions: "Management Positions",
+                                    addCandidate: "Add Candidate",
+                                    batchImport: "Batch Import",
+                                    name: "Candidate",
+                                    position: "Position",
+                                    element: "Day Master Element",
+                                    matchDegree: "Overall Match Degree",
+                                    status: "Status",
+                                    actions: "Actions",
+                                    completed: "Completed",
+                                    pending: "Pending",
+                                    incomplete: "Incomplete",
+                                    highMatch: "High Match",
+                                    mediumMatch: "Medium Match",
+                                    lowMatch: "Low Match",
+                                    newCandidate: "New Candidate"
+                                },
+                                matching: {
+                                    title: "Five Elements Analysis",
+                                    description: "Analyze the Five Elements compatibility between candidates and the company/leaders.",
+                                    selectCandidate: "Select Candidate",
+                                    selectLeader: "Select Leader",
+                                    startAnalysis: "Start Analysis",
+                                    matchingResult: "Matching Analysis Result",
+                                    matchDegree: "The overall compatibility between {{name}} and {{leader}} is {{degree}}%, which is a {{level}} level match.",
+                                    threeDimensions: "Three-Dimensional Matching Analysis",
+                                    elementComparison: "Five Elements Distribution Comparison",
+                                    detailedAnalysis: "Detailed Analysis",
+                                    careerFit: "Career Compatibility",
+                                    financialSynergy: "Financial Synergy",
+                                    collaborationFit: "Collaboration Compatibility",
+                                    employmentSuggestions: "Employment Suggestions",
+                                    complementaryPoints: "Complementary Strengths",
+                                    riskPoints: "Potential Risk Points",
+                                    bestCollaboration: "Best Collaboration Method",
+                                    developmentSuggestions: "Development Suggestions",
+                                    candidateComparison: "Candidate Comparison",
+                                    addCandidate: "Add Candidate"
+                                },
+                                reports: {
+                                    title: "Report Generation",
+                                    description: "Generate and manage candidate matching reports.",
+                                    generateReport: "Generate New Report",
+                                    reportType: "Report Type",
+                                    personalBaziReport: "Personal Bazi Report",
+                                    matchingReport: "Matching Report",
+                                    recruitmentDecisionReport: "Recruitment Decision Report",
+                                    reportTemplate: "Report Template",
+                                    simpleTemplate: "Simple Version",
+                                    detailedTemplate: "Detailed Version",
+                                    professionalTemplate: "Professional Version",
+                                    exportFormat: "Export Format",
+                                    reportTitle: "Report Title",
+                                    includeContent: "Include Content",
+                                    basicInfo: "Basic Information",
+                                    baziChart: "Bazi Chart",
+                                    matchingAnalysis: "Matching Analysis",
+                                    suggestions: "Employment Suggestions",
+                                    charts: "Chart Visualization",
+                                    historyReports: "Historical Reports",
+                                    generatedTime: "Generation Time",
+                                    generatedBy: "Generated By"
+                                },
+                                settings: {
+                                    title: "System Settings",
+                                    description: "Manage system configuration and personal preferences.",
+                                    companyInfo: "Company Information",
+                                    accountSecurity: "Account Security",
+                                    notificationSettings: "Notification Settings",
+                                    matchingSettings: "Matching Settings",
+                                    dataManagement: "Data Management",
+                                    basicInfo: "Basic Company Information",
+                                    companyName: "Company Name",
+                                    industry: "Industry",
+                                    address: "Company Address",
+                                    companySize: "Company Size",
+                                    contactPerson: "Contact Person",
+                                    contactPhone: "Contact Phone",
+                                    companyDescription: "Company Description"
+                                },
+                                login: {
+                                    title: "Enterprise Five Elements",
+                                    subtitle: "Enterprise Talent Five Elements Matching System",
+                                    login: "Login",
+                                    register: "Register Now",
+                                    otherLoginMethods: "Other Login Methods",
+                                    enterEmail: "Please enter email or phone number",
+                                    enterPassword: "Please enter password"
+                                }
+                            }
+                        }
+                    },
+                    interpolation: {
+                        escapeValue: false // 不转义HTML
+                    }
+                }, function(err, t) {
+                    updateContent();
+                });
+        }
+
+        // 更新页面内容
+        function updateContent() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const options = {};
+                
+                // 处理占位符
+                if (key.includes('{{')) {
+                    const matches = key.match(/\{\{(\w+)\}\}/g);
+                    if (matches) {
+                        matches.forEach(match => {
+                            const placeholder = match.replace(/\{\{|\}\}/g, '');
+                            const value = element.getAttribute(`data-i18n-${placeholder}`);
+                            if (value) {
+                                options[placeholder] = value;
+                            }
+                        });
+                    }
+                }
+                
+                element.textContent = i18next.t(key, options);
+            });
+        }
+
+        // 语言切换函数
+        function changeLanguage(lang) {
+            i18next.changeLanguage(lang, function(err, t) {
+                if (err) return console.log('Error loading language:', err);
+                localStorage.setItem('language', lang);
+                updateContent();
+            });
+        }
+
+        // 八字排盘API调用函数
+        function fetchBaziData(birthData) {
+            // 模拟API调用，实际应用中替换为真实API
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    // 模拟API返回数据
+                    const mockData = {
+                        year: birthData.year,
+                        month: birthData.month,
+                        day: birthData.day,
+                        hour: birthData.hour,
+                        minute: birthData.minute || 0,
+                        isLunar: birthData.isLunar,
+                        gender: birthData.gender,
+                        birthPlace: birthData.birthPlace,
+                        // 八字排盘结果
+                        bazi: {
+                            year: "甲子",
+                            month: "丙寅",
+                            day: "戊辰",
+                            hour: "庚申",
+                            yearElement: "木",
+                            monthElement: "火",
+                            dayElement: "土",
+                            hourElement: "金",
+                            dayMaster: "戊",
+                            dayMasterElement: "土",
+                            fiveElements: {
+                                wood: 2,
+                                fire: 1,
+                                earth: 2,
+                                metal: 1,
+                                water: 2
+                            },
+                            xiyongshen: ["金", "水"],
+                            jishen: ["火", "土"],
+                            shensha: ["禄神", "文昌", "驿马"],
+                            shiShen: {
+                                year: "正印",
+                                month: "偏印",
+                                day: "比肩",
+                                hour: "食神"
+                            }
+                        },
+                        // 命理分析
+                        analysis: {
+                            career: "适合稳定的工作环境，如管理、教育、咨询等领域。",
+                            wealth: "中年财运较佳，适合稳健投资。",
+                            personality: "性格稳重，做事有耐心，但有时过于保守。",
+                            health: "注意脾胃和消化系统的保养。",
+                            compatibility: {
+                                bestElements: ["金", "水"],
+                                worstElements: ["火", "土"],
+                                bestPositions: ["财务", "管理", "教育"]
+                            }
+                        }
+                    };
+                    resolve(mockData);
+                }, 1000); // 模拟API延迟
+            });
+        }
+
+        // 本地缓存函数
+        function getCachedBaziData(birthDataKey) {
+            const cacheKey = `bazi_${birthDataKey}`;
+            const cachedData = localStorage.getItem(cacheKey);
+            
+            if (cachedData) {
+                const parsedData = JSON.parse(cachedData);
+                // 检查缓存是否过期（7天）
+                if (Date.now() - parsedData.timestamp < 7 * 24 * 60 * 60 * 1000) {
+                    return parsedData.data;
+                }
+            }
+            
+            return null;
+        }
+
+        function setCachedBaziData(birthDataKey, baziData) {
+            const cacheKey = `bazi_${birthDataKey}`;
+            localStorage.setItem(cacheKey, JSON.stringify({
+                data: baziData,
+                timestamp: Date.now()
+            }));
+        }
+
+        // 带缓存的八字数据获取函数
+        async function fetchBaziDataWithCache(birthData) {
+            // 生成缓存键
+            const birthDataKey = `${birthData.year}${birthData.month}${birthData.day}${birthData.hour}${birthData.minute || 0}_${birthData.isLunar ? 1 : 0}_${birthData.gender}`;
+            
+            // 尝试从缓存获取
+            const cachedData = getCachedBaziData(birthDataKey);
+            if (cachedData) {
+                console.log('使用缓存的八字数据');
+                return cachedData;
+            }
+            
+            // 缓存未命中，调用API
+            const baziData = await fetchBaziData(birthData);
+            
+            // 保存到缓存
+            setCachedBaziData(birthDataKey, baziData);
+            
+            return baziData;
+        }
+
+        // 简化版八字计算（降级方案）
+        function calculateSimpleBazi(birthData) {
+            console.log('使用本地简化版八字计算');
+            
+            // 简化版五行计算逻辑（基于出生日期）
+            const year = parseInt(birthData.year);
+            const month = parseInt(birthData.month);
+            const day = parseInt(birthData.day);
+            
+            // 年份对应的五行
+            const yearElements = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
+            const yearElement = yearElements[(year - 4) % 10];
+            
+            // 月份对应的五行
+            const monthElements = ['水', '水', '木', '木', '木', '火', '火', '火', '土', '金', '金', '金'];
+            const monthElement = monthElements[month - 1];
+            
+            // 日期对应的五行（简化计算）
+            const dayElement = yearElements[(day - 1) % 10];
+            
+            // 返回简化的五行信息
+            return {
+                year: `${year}年`,
+                month: `${month}月`,
+                day: `${day}日`,
+                hour: `${birthData.hour}时`,
+                bazi: {
+                    yearElement: yearElement,
+                    monthElement: monthElement,
+                    dayElement: dayElement,
+                    hourElement: monthElement, // 简化处理
+                    dayMasterElement: dayElement,
+                    fiveElements: {
+                        wood: [yearElement, monthElement, dayElement].filter(e => e === '木').length,
+                        fire: [yearElement, monthElement, dayElement].filter(e => e === '火').length,
+                        earth: [yearElement, monthElement, dayElement].filter(e => e === '土').length,
+                        metal: [yearElement, monthElement, dayElement].filter(e => e === '金').length,
+                        water: [yearElement, monthElement, dayElement].filter(e => e === '水').length
+                    },
+                    xiyongshen: yearElement === '木' ? ['金', '水'] : ['木', '火'],
+                    jishen: yearElement === '木' ? ['木', '火'] : ['金', '水']
+                },
+                analysis: {
+                    career: "根据简化计算，您适合与日主五行相生的行业。",
+                    wealth: "财运一般，需努力工作积累。",
+                    personality: "性格与日主五行相关，可参考五行特性。",
+                    compatibility: {
+                        bestElements: yearElement === '木' ? ['金', '水'] : ['木', '火'],
+                        worstElements: yearElement === '木' ? ['木', '火'] : ['金', '水']
+                    }
+                },
+                isSimpleCalculation: true
+            };
+        }
+
+        // 带降级方案的八字数据获取函数
+        async function fetchBaziDataWithFallback(birthData) {
+            try {
+                // 尝试调用API
+                return await fetchBaziDataWithCache(birthData);
+            } catch (error) {
+                console.warn('API调用失败，使用本地简化计算:', error);
+                // 使用降级方案
+                return calculateSimpleBazi(birthData);
+            }
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 登录表单提交
+            const loginForm = document.getElementById('login-form');
+            const loginPage = document.getElementById('login-page');
+            const app = document.getElementById('app');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // 模拟登录验证
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                if (email && password) {
+                    // 登录成功，显示主应用界面
+                    loginPage.classList.add('hidden');
+                    app.classList.remove('hidden');
+                    // 初始化图表
+                    initCharts();
+                }
+            });
+            
+            // 退出登录
+            const logoutButton = document.getElementById('logout-button');
+            logoutButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 显示登录页面，隐藏主应用
+                loginPage.classList.remove('hidden');
+                app.classList.add('hidden');
+            });
+            
+            // 用户菜单切换
+            const userMenuButton = document.getElementById('user-menu-button');
+            const userMenu = document.getElementById('user-menu');
+            
+            userMenuButton.addEventListener('click', function() {
+                userMenu.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭用户菜单
+            document.addEventListener('click', function(e) {
+                if (!userMenuButton.contains(e.target) && !userMenu.contains(e.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+            
+            // 初始化多语言功能
+            initI18n();
+            
+            // 移动端菜单切换
+            function initMobileMenu() {
+                const mobileMenuButton = document.getElementById('mobile-menu-button');
+                const sidebar = document.getElementById('sidebar');
+                const mobileOverlay = document.getElementById('mobile-overlay');
+                
+                mobileMenuButton.addEventListener('click', function() {
+                    sidebar.classList.toggle('-translate-x-full');
+                    mobileOverlay.classList.toggle('hidden');
+                    document.body.classList.toggle('overflow-hidden');
+                });
+                
+                mobileOverlay.addEventListener('click', function() {
+                    sidebar.classList.add('-translate-x-full');
+                    mobileOverlay.classList.add('hidden');
+                    document.body.classList.remove('overflow-hidden');
+                });
+                
+                // 移动端搜索切换
+                const mobileSearchButton = document.getElementById('mobile-search-button');
+                const mobileSearch = document.getElementById('mobile-search');
+                
+                mobileSearchButton.addEventListener('click', function() {
+                    mobileSearch.classList.toggle('hidden');
+                });
+                
+                // 移动端导航项点击后关闭菜单
+                const mobileNavItems = document.querySelectorAll('#sidebar .nav-item');
+                mobileNavItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        if (window.innerWidth < 768) {
+                            sidebar.classList.add('-translate-x-full');
+                            mobileOverlay.classList.add('hidden');
+                            document.body.classList.remove('overflow-hidden');
+                        }
+                    });
+                });
+            }
+            
+            // 初始化侧边栏切换
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            // 初始化移动端菜单
+            initMobileMenu();
+            
+            // 添加语言切换按钮事件监听
+            function initLanguageSwitcher() {
+                const languageMenuButton = document.getElementById('language-menu-button');
+                const languageMenu = document.getElementById('language-menu');
+                
+                languageMenuButton.addEventListener('click', function() {
+                    languageMenu.classList.toggle('hidden');
+                });
+                
+                // 语言切换
+                document.querySelectorAll('#language-menu a').forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const lang = this.getAttribute('data-lang');
+                        const text = this.textContent;
+                        
+                        // 更新当前语言显示
+                        document.getElementById('current-language').textContent = text;
+                        
+                        // 切换语言
+                        changeLanguage(lang);
+                        
+                        // 关闭菜单
+                        languageMenu.classList.add('hidden');
+                    });
+                });
+                
+                // 点击其他地方关闭菜单
+                document.addEventListener('click', function(e) {
+                    if (!languageMenuButton.contains(e.target) && !languageMenu.contains(e.target)) {
+                        languageMenu.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // 初始化语言切换器
+            initLanguageSwitcher();
+            
+            // 优化移动端图表显示
+            function optimizeChartsForMobile() {
+                // 监听窗口大小变化
+                window.addEventListener('resize', function() {
+                    if (window.innerWidth < 768) {
+                        // 小屏幕下调整图表高度
+                        document.querySelectorAll('canvas').forEach(canvas => {
+                            canvas.style.maxHeight = '300px';
+                        });
+                    } else {
+                        // 恢复默认高度
+                        document.querySelectorAll('canvas').forEach(canvas => {
+                            canvas.style.maxHeight = '';
+                        });
+                    }
+                });
+                
+                // 初始检查
+                if (window.innerWidth < 768) {
+                    document.querySelectorAll('canvas').forEach(canvas => {
+                        canvas.style.maxHeight = '300px';
+                    });
+                }
+            }
+            
+            // 优化移动端表格显示
+            function optimizeTablesForMobile() {
+                const tables = document.querySelectorAll('table');
+                
+                tables.forEach(table => {
+                    // 为小屏幕添加滚动容器
+                    if (!table.closest('.overflow-x-auto')) {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'overflow-x-auto scrollbar-thin';
+                        table.parentNode.insertBefore(wrapper, table);
+                        wrapper.appendChild(table);
+                    }
+                });
+            }
+            
+            // 初始化优化
+            optimizeChartsForMobile();
+            optimizeTablesForMobile();
+            
+            // 页面导航
+            const navItems = document.querySelectorAll('.nav-item');
+            const pages = document.querySelectorAll('.page-content');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有导航项的活动状态
+                    navItems.forEach(nav => {
+                        nav.classList.remove('bg-primary', 'text-white');
+                        nav.classList.add('text-neutral-600', 'hover:bg-neutral-100', 'hover:text-neutral-900');
+                        
+                        // 恢复图标颜色
+                        const icon = nav.querySelector('i');
+                        if (icon) {
+                            icon.classList.remove('text-white');
+                            icon.classList.add('text-neutral-500', 'group-hover:text-neutral-700');
+                        }
+                    });
+                    
+                    // 添加当前导航项的活动状态
+                    this.classList.add('bg-primary', 'text-white');
+                    this.classList.remove('text-neutral-600', 'hover:bg-neutral-100', 'hover:text-neutral-900');
+                    
+                    // 更改图标颜色
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.classList.add('text-white');
+                        icon.classList.remove('text-neutral-500', 'group-hover:text-neutral-700');
+                    }
+                    
+                    // 获取目标页面ID
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetPage = document.getElementById(`${targetId}-page`);
+                    
+                    // 隐藏所有页面
+                    pages.forEach(page => {
+                        page.classList.add('hidden');
+                    });
+                    
+                    // 显示目标页面
+                    if (targetPage) {
+                        targetPage.classList.remove('hidden');
+                    }
+                });
+            });
+            
+            // 添加负责人模态框
+            const addLeaderBtn = document.getElementById('add-leader-btn');
+            const addLeaderModal = document.getElementById('add-leader-modal');
+            const closeLeaderModal = document.getElementById('close-leader-modal');
+            
+            addLeaderBtn.addEventListener('click', function() {
+                addLeaderModal.classList.remove('hidden');
+            });
+            
+            closeLeaderModal.addEventListener('click', function() {
+                addLeaderModal.classList.add('hidden');
+            });
+            
+            // 点击模态框外部关闭
+            addLeaderModal.addEventListener('click', function(e) {
+                if (e.target === addLeaderModal) {
+                    addLeaderModal.classList.add('hidden');
+                }
+            });
+            
+            // 分析按钮点击事件
+            const analyzeBtn = document.getElementById('analyze-btn');
+            analyzeBtn.addEventListener('click', function() {
+                // 模拟分析过程，实际应用中应该发送请求到后端
+                alert('分析完成！');
+            });
+        });
+        
+        // 初始化图表
+        function initCharts() {
+            // 候选人匹配度分布图表
+            const matchingDistributionCtx = document.getElementById('matching-distribution-chart');
+            if (matchingDistributionCtx) {
+                new Chart(matchingDistributionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['S级 (90-100%)', 'A级 (80-89%)', 'B级 (70-79%)', 'C级 (60-69%)', 'D级 (<60%)'],
+                        datasets: [{
+                            label: '候选人数量',
+                            data: [12, 28, 45, 32, 11],
+                            backgroundColor: [
+                                '#38a169', // 绿色
+                                '#3182ce', // 蓝色
+                                '#ed8936', // 橙色
+                                '#ecc94b', // 黄色
+                                '#e53e3e'  // 红色
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: true,
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 五行属性分布图表
+            const elementDistributionCtx = document.getElementById('element-distribution-chart');
+            if (elementDistributionCtx) {
+                new Chart(elementDistributionCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['火旺', '水旺', '金旺', '木旺', '土旺'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: [
+                                '#f97316', // 火 - 红色
+                                '#3b82f6', // 水 - 蓝色
+                                '#64748b', // 金 - 灰色
+                                '#22c55e', // 木 - 绿色
+                                '#b45309'  // 土 - 棕色
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 企业五行特质图表
+            const companyElementsCtx = document.getElementById('company-elements-chart');
+            if (companyElementsCtx) {
+                new Chart(companyElementsCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['火旺', '水旺', '金旺', '木旺', '土旺'],
+                        datasets: [{
+                            label: '企业五行特质',
+                            data: [85, 65, 75, 55, 45],
+                            backgroundColor: 'rgba(26, 54, 93, 0.2)',
+                            borderColor: 'rgba(26, 54, 93, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(26, 54, 93, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 匹配度雷达图
+            const matchingRadarCtx = document.getElementById('matching-radar-chart');
+            if (matchingRadarCtx) {
+                new Chart(matchingRadarCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['事业适配', '财运协同', '协作契合'],
+                        datasets: [{
+                            label: '匹配度',
+                            data: [95, 88, 93],
+                            backgroundColor: 'rgba(56, 161, 105, 0.2)',
+                            borderColor: 'rgba(56, 161, 105, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(56, 161, 105, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 五行分布对比图
+            const elementsComparisonCtx = document.getElementById('elements-comparison-chart');
+            if (elementsComparisonCtx) {
+                new Chart(elementsComparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['火旺', '水旺', '金旺', '木旺', '土旺'],
+                        datasets: [
+                            {
+                                label: '候选人',
+                                data: [85, 30, 25, 40, 20],
+                                backgroundColor: 'rgba(249, 115, 22, 0.7)',
+                                borderWidth: 0
+                            },
+                            {
+                                label: '负责人',
+                                data: [40, 65, 75, 30, 55],
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderWidth: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: {
+                                    display: true,
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 候选人对比图表
+            const candidatesComparisonCtx = document.getElementById('candidates-comparison-chart');
+            if (candidatesComparisonCtx) {
+                new Chart(candidatesComparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['事业适配', '财运协同', '协作契合', '综合匹配度'],
+                        datasets: [
+                            {
+                                label: '李小明',
+                                data: [95, 88, 93, 92],
+                                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                borderWidth: 0
+                            },
+                            {
+                                label: '王小红',
+                                data: [85, 78, 90, 85],
+                                backgroundColor: 'rgba(34, 197, 94, 0.7)',
+                                borderWidth: 0
+                            },
+                            {
+                                label: '赵强',
+                                data: [70, 85, 65, 72],
+                                backgroundColor: 'rgba(237, 137, 54, 0.7)',
+                                borderWidth: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: {
+                                    display: true,
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
